@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Hydrocephalus – MCN Review | Adele Pillitteri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover,
+        .recall-mode .reveal-text.revealed {
+            background-color: #c7d2fe;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .quiz-feedback-correct { background-color: #dcfce7; border-left: 4px solid #22c55e; }
+        .quiz-feedback-wrong { background-color: #fee2e2; border-left: 4px solid #ef4444; }
+        .locked-section { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+        .flashcard { background: #fff; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: transform 0.2s; cursor: pointer; border: 1px solid #e2e8f0; }
+        .flashcard:hover { transform: translateY(-5px); }
+        .shunt-diagram { background: #f3f4f6; border-radius: 1rem; padding: 1rem; text-align: center; margin: 1rem 0; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { hydro: { light: '#e0e7ff', DEFAULT: '#4f46e5', dark: '#3730a3' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-hydro-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40">
+            <i class="fa-solid fa-bars text-2xl"></i>
+        </button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none">
+            <i class="fa-solid fa-brain mr-2"></i> Hydrocephalus
+        </h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-hydro-dark to-hydro text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-regular fa-hand-peace mr-2"></i> Hydrocephalus</h1>
+            <p class="text-sm text-indigo-200 mt-1 font-medium">MCN · Pillitteri · CSF Dynamics & VP Shunt</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-hydro-light text-hydro-dark border-r-4 border-hydro-dark transition-colors"><i class="fa-solid fa-house w-6 nav-icon"></i><i class="fa-solid fa-lock w-6 hidden"></i> Home / Start</button></li>
+                <li><button onclick="showSection('definition')" id="btn-definition" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-book-open w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Definition & Epidemiology</button></li>
+                <li><button onclick="showSection('patho')" id="btn-patho" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Pathophysiology & Types</button></li>
+                <li><button onclick="showSection('clinical')" id="btn-clinical" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-stethoscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Clinical Features (Infants & Children)</button></li>
+                <li><button onclick="showSection('diagnosis')" id="btn-diagnosis" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-microscope w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Diagnosis & Imaging</button></li>
+                <li><button onclick="showSection('management')" id="btn-management" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-capsules w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Management (VP Shunt & ETV)</button></li>
+                <li><button onclick="showSection('nursing')" id="btn-nursing" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Nursing Care & Shunt Complications</button></li>
+                <li><button onclick="showSection('longterm')" id="btn-longterm" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Long‑Term Outcomes & Parent Teaching</button></li>
+                <li><button onclick="showSection('flashcards')" id="btn-flashcards" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-cards w-6 text-hydro nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Flashcards & Mnemonics</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-700 hover:bg-slate-50 transition-colors locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6 text-slate-400"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50 transition-colors" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-hydro mr-1"></i> Active Recall</span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 focus:outline-none shadow-inner pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-hydro-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5 pointer-events-none"><i class="fa-solid fa-brain text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-indigo-300 mb-6 shadow-sm border border-white/20">
+                            <i class="fa-solid fa-book-open text-5xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Maternal & Child Health Nursing</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 leading-tight drop-shadow-md">Hydrocephalus</h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10 border border-white/20">
+                            <p class="text-lg text-white font-medium">CSF Dynamics · VP Shunt · Nursing Care | <strong>Adele Pillitteri, 7e</strong></p>
+                        </div>
+                        <button onclick="unlockFirstSection()" class="bg-slate-600 hover:bg-slate-500 text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto focus:outline-none">
+                            Begin Module <i class="fa-solid fa-arrow-right ml-3"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1. DEFINITION & EPIDEMIOLOGY -->
+            <section id="definition" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-book-open text-hydro mr-4"></i> Definition & Epidemiology</h2>
+                    <p><strong>Hydrocephalus</strong> – abnormal accumulation of cerebrospinal fluid (CSF) within the ventricles of the brain, leading to increased intracranial pressure. Incidence ~1‑2 per 1000 live births. Can be congenital (associated with myelomeningocele, aqueductal stenosis) or acquired (post‑hemorrhagic, post‑infectious, tumor).</p>
+                    <div class="grid md:grid-cols-2 gap-5 mt-4">
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>📊 Key Facts</strong><br><span class="reveal-text">• Most common cause of childhood hydrocephalus in developed countries: intraventricular hemorrhage of prematurity.<br>• In the Philippines, post‑infectious (meningitis) and myelomeningocele are significant causes.</span></div>
+                        <div class="bg-slate-50 p-4 rounded-xl"><strong>🧠 CSF Physiology</strong><br><span class="reveal-text">Normal CSF volume: 150 mL; production: ~500 mL/day. Hydrocephalus occurs when production exceeds absorption or when outflow is obstructed.</span></div>
+                    </div>
+                    <canvas id="hydroChart" width="400" height="200" style="max-width:100%; margin-top:1rem;"></canvas>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>⚠️ Early recognition is critical to prevent brain damage.</strong></div>
+                    <button onclick="openQuiz('definition')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 2. PATHOPHYSIOLOGY & TYPES -->
+            <section id="patho" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-brain text-hydro mr-4"></i> Pathophysiology & Types</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🔹 Communicating (Non‑obstructive)</strong><br><span class="reveal-text">Impaired CSF absorption (e.g., post‑meningitis, subarachnoid hemorrhage). CSF flows freely between ventricles but absorption is blocked. Treatment: VP shunt.</span></div>
+                        <div><strong>🔸 Non‑communicating (Obstructive)</strong><br><span class="reveal-text">Obstruction within the ventricular system (e.g., aqueductal stenosis, tumor, Dandy‑Walker malformation). Treatment: ETV or VP shunt.</span></div>
+                    </div>
+                    <div class="shunt-diagram">
+                        <svg width="200" height="150" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="100" cy="40" r="20" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2"/>
+                            <text x="95" y="45" font-size="10" fill="#4f46e5">Ventricle</text>
+                            <path d="M100,60 L100,100 L60,120" stroke="#dc2626" stroke-width="3" fill="none"/>
+                            <path d="M100,60 L100,100 L140,120" stroke="#dc2626" stroke-width="3" fill="none"/>
+                            <text x="110" y="115" font-size="8" fill="#b45309">Shunt tube</text>
+                            <text x="30" y="130" font-size="10" fill="#4f46e5">Peritoneal cavity</text>
+                        </svg>
+                        <p class="text-sm text-slate-500">Ventriculoperitoneal (VP) shunt – drains CSF from ventricle to peritoneum.</p>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-message"></i> <strong>Mnemonic:</strong> “C.O.N.” – Communicating (Obstruction in absorption), Obstructive (Non‑communicating).</div>
+                    <button onclick="openQuiz('patho')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 3. CLINICAL FEATURES -->
+            <section id="clinical" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-stethoscope text-hydro mr-4"></i> Clinical Features (Infants & Children)</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="bg-red-50 p-4 rounded-xl"><strong>👶 Infants (open fontanelles)</strong><br><span class="reveal-text">• Rapid head enlargement (increasing OFC)<br>• Bulging, tense anterior fontanelle<br>• Widened sutures, "sunset eyes" (setting‑sun sign)<br>• Irritability, high‑pitched cry, poor feeding<br>• Vomiting, lethargy<br>• Prominent scalp veins</span></div>
+                        <div class="bg-blue-50 p-4 rounded-xl"><strong>🧒 Older children (closed sutures)</strong><br><span class="reveal-text">• Headache (worse in morning)<br>• Nausea, vomiting (projectile)<br>• Papilledema on fundoscopy<br>• Diplopia (CN VI palsy)<br>• Change in school performance<br>• Gait disturbance (wide‑based), urinary incontinence</span></div>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded-lg mt-4"><strong>🚨 “Sunset sign”</strong> – downward deviation of eyes, sclera visible above iris; indicates increased ICP.</div>
+                    <button onclick="openQuiz('clinical')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 4. DIAGNOSIS & IMAGING -->
+            <section id="diagnosis" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-microscope text-hydro mr-4"></i> Diagnosis & Imaging</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Head circumference measurement:</strong> <span class="reveal-text">Serial measurements – crossing percentiles or rapid growth.</span></li>
+                        <li><strong>Transfontanelle ultrasound:</strong> <span class="reveal-text">In infants with open fontanelle; fast and safe.</span></li>
+                        <li><strong>Cranial ultrasound (premature):</strong> <span class="reveal-text">Monitor for post‑hemorrhagic hydrocephalus.</span></li>
+                        <li><strong>CT scan or MRI:</strong> <span class="reveal-text">Gold standard – shows ventricular enlargement, level of obstruction.</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-lightbulb"></i> <strong>Key finding:</strong> “Hippocampus” sign or dilation of temporal horns on MRI.</div>
+                    <button onclick="openQuiz('diagnosis')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 5. MANAGEMENT (VP SHUNT & ETV) -->
+            <section id="management" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-capsules text-hydro mr-4"></i> Management (VP Shunt & ETV)</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div><strong>🩺 VP Shunt (most common)</strong><br><span class="reveal-text">Ventriculoperitoneal shunt – drains CSF from lateral ventricle to peritoneal cavity. Components: ventricular catheter, valve, distal tubing. Can be programmable or fixed.</span></div>
+                        <div><strong>🔧 Endoscopic Third Ventriculostomy (ETV)</strong><br><span class="reveal-text">Creates an opening in the floor of third ventricle to bypass aqueductal obstruction. Preferred for obstructive hydrocephalus (e.g., aqueductal stenosis). No shunt hardware.</span></div>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-clock"></i> <strong>Post‑op positioning:</strong> Flat or slight head elevation; avoid pressure on shunt side; no lying on the valve.</div>
+                    <button onclick="openQuiz('management')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 6. NURSING CARE & SHUNT COMPLICATIONS -->
+            <section id="nursing" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-user-nurse text-hydro mr-4"></i> Nursing Care & Shunt Complications</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Pre‑op:</strong> <span class="reveal-text">Frequent head circumference, fontanelle assessment, ICP monitoring.</span></li>
+                        <li><strong>Post‑op (shunt):</strong> <span class="reveal-text">Neurologic checks, monitor for infection, assess abdomen for bowel sounds (shunt to peritoneum).</span></li>
+                        <li><strong>Complications (mnemonic “M.I.S.S.”):</strong> <span class="reveal-text">Malfunction (obstruction – most common), Infection (sepsis, peritonitis, shunt nephritis), Shunt migration, Subdural hematoma (overdrainage). Signs of increased ICP return if shunt fails.</span></li>
+                        <li><strong>Shunt infection signs:</strong> <span class="reveal-text">Fever, redness/swelling along shunt tract, irritability, vomiting.</span></li>
+                    </ul>
+                    <div class="bg-pink-50 p-3 rounded-lg mt-4"><i class="fa-regular fa-heart"></i> <strong>Mnemonic “C.A.R.E.”</strong> – Check head circumference, Assess fontanelle, Recognize shunt failure signs, Educate parents.</div>
+                    <button onclick="openQuiz('nursing')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 7. LONG‑TERM OUTCOMES & PARENT TEACHING -->
+            <section id="longterm" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-chart-line text-hydro mr-4"></i> Long‑Term Outcomes & Parent Teaching</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li><strong>Prognosis:</strong> <span class="reveal-text">Depends on underlying cause and timing of treatment. Many children have normal intelligence; others may have learning disabilities, motor deficits, or epilepsy.</span></li>
+                        <li><strong>Parent education:</strong> <span class="reveal-text">Signs of shunt malfunction (headache, vomiting, lethargy, sunset eyes), infection (fever, redness). Emergency contact. Avoid head injury, contact sports. Regular follow‑up with neurosurgeon.</span></li>
+                        <li><strong>School support:</strong> <span class="reveal-text">IEP, learning accommodations if needed.</span></li>
+                    </ul>
+                    <div class="bg-green-50 p-3 rounded-lg mt-4"><strong>🌟 Lifelong surveillance:</strong> Shunt failure can occur at any time. Parents must know symptoms of increased ICP.</div>
+                    <button onclick="openQuiz('longterm')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Next</button>
+                </div>
+            </section>
+
+            <!-- 8. FLASHCARDS & MNEMONICS -->
+            <section id="flashcards" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-4 border-b-2 border-hydro pb-3"><i class="fa-solid fa-cards text-hydro mr-4"></i> Flashcards & Mnemonics</h2>
+                    <div class="grid md:grid-cols-2 gap-5">
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-hydro">Q: Define hydrocephalus</div><div class="flash-answer hidden mt-2">Abnormal accumulation of CSF in brain ventricles → increased ICP</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-hydro">Q: Two main types?</div><div class="flash-answer hidden mt-2">Communicating (absorption problem) and Non‑communicating (obstructive)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-hydro">Q: Most common treatment?</div><div class="flash-answer hidden mt-2">Ventriculoperitoneal (VP) shunt</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-hydro">Q: Classic sign in infants?</div><div class="flash-answer hidden mt-2">Rapid head growth, bulging fontanelle, sunset sign</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-hydro">Q: Most common complication of VP shunt?</div><div class="flash-answer hidden mt-2">Malfunction (obstruction)</div></div>
+                        <div class="flashcard p-4" onclick="toggleFlash(this)"><div class="font-bold text-hydro">Q: What is ETV?</div><div class="flash-answer hidden mt-2">Endoscopic third ventriculostomy – creates bypass in aqueductal stenosis</div></div>
+                    </div>
+                    <div class="mt-6 bg-indigo-50 p-4 rounded-xl"><strong>🧠 Mnemonics</strong><br><span class="reveal-text">“C.O.N.” – Communicating (absorption), Obstructive (Non‑communicating).<br>“S.U.N.S.E.T.” – Signs of increased ICP in infants: Setting‑sun eyes, Upward gaze palsy, Nausea/vomiting, Size (head circumference), Elevated fontanelle, Tense fontanelle.<br>“M.I.S.S.” – Malfunction, Infection, Shunt migration, Subdural hematoma.<br>“C.A.R.E.” – Check head circumference, Assess fontanelle, Recognize signs, Educate.</span></div>
+                    <button onclick="openQuiz('flashcards')" class="mt-6 w-full bg-slate-800 text-white font-black py-3 rounded-xl">Take Quiz → Unlock Final Exam</button>
+                </div>
+            </section>
+
+            <!-- FINAL EXAM SECTION -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-500 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final 50‑Item Exam: Hydrocephalus</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">Covers definition, pathophysiology, clinical signs, diagnosis, management, nursing care, complications, long‑term outcomes, and mnemonics. Score ≥75% to pass.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md text-xl">Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- QUIZ MODAL -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <div id="quiz-questions-container" class="space-y-4 mt-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-hydro text-white font-bold py-4 rounded-xl shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // QUIZZES (10 questions each)
+        const quizzes = {
+            definition: { title: "Definition & Epidemiology", next: "patho", questions: [
+                { q: "Hydrocephalus is defined as:", options: ["Excessive CSF accumulation in brain ventricles", "Decreased brain size", "Increased blood flow to brain", "Brain tumor"], ans: 0 },
+                { q: "Normal CSF production per day is approximately:", options: ["150 mL", "500 mL", "1000 mL", "50 mL"], ans: 1 },
+                { q: "Incidence of congenital hydrocephalus is about:", options: ["1 per 100", "1 per 1000", "1 per 5000", "1 per 10,000"], ans: 1 },
+                { q: "Which condition is a common cause of acquired hydrocephalus in preterm infants?", options: ["Intraventricular hemorrhage", "Myelomeningocele", "Aqueductal stenosis", "Tuberous sclerosis"], ans: 0 },
+                { q: "In the Philippines, post‑infectious hydrocephalus is often due to:", options: ["Meningitis", "Trauma", "Tumor", "Genetic disorder"], ans: 0 },
+                { q: "CSF is produced by the:", options: ["Choroid plexus", "Arachnoid granulations", "Ependyma", "Cerebral cortex"], ans: 0 },
+                { q: "Most CSF absorption occurs through:", options: ["Arachnoid villi", "Choroid plexus", "Virchow‑Robin spaces", "Lymphatics"], ans: 0 },
+                { q: "Rapid head growth in an infant is a hallmark of:", options: ["Hydrocephalus", "Macrocephaly (familial)", "Both can present similarly", "Neither"], ans: 2 },
+                { q: "Which of the following is NOT a cause of congenital hydrocephalus?", options: ["Aqueductal stenosis", "Dandy‑Walker malformation", "Chiari malformation", "Head trauma at birth"], ans: 3 },
+                { q: "CSF volume in an adult is normally:", options: ["50 mL", "150 mL", "300 mL", "500 mL"], ans: 1 }
+            ]},
+            patho: { title: "Pathophysiology & Types", next: "clinical", questions: [
+                { q: "Communicating hydrocephalus results from:", options: ["Impaired CSF absorption", "Obstruction within ventricles", "Overproduction of CSF", "All of the above"], ans: 0 },
+                { q: "Non‑communicating hydrocephalus is due to:", options: ["Blockage within ventricular system", "Failed absorption", "Normal pressure hydrocephalus", "Increased venous pressure"], ans: 0 },
+                { q: "A common site of obstruction in non‑communicating hydrocephalus is:", options: ["Aqueduct of Sylvius", "Foramen of Monro", "Fourth ventricle outlet", "Lateral ventricle"], ans: 0 },
+                { q: "Which condition is associated with communicating hydrocephalus?", options: ["Post‑hemorrhagic", "Post‑meningitic", "Post‑traumatic", "All of the above"], ans: 3 },
+                { q: "The term 'normal pressure hydrocephalus' is most common in:", options: ["Elderly adults", "Infants", "Children", "Adolescents"], ans: 0 },
+                { q: "In obstructive hydrocephalus, the obstruction is usually at:", options: ["Aqueduct or foramina", "Arachnoid granulations", "Choroid plexus", "Venous sinuses"], ans: 0 },
+                { q: "The most common site of congenital obstruction is:", options: ["Aqueductal stenosis", "Foramen of Monro", "Lateral ventricle", "Fourth ventricle"], ans: 0 },
+                { q: "VP shunt drains CSF from ventricle to:", options: ["Peritoneum", "Right atrium", "Pleural cavity", "Subarachnoid space"], ans: 0 },
+                { q: "A programmable shunt valve allows:", options: ["Adjustment of pressure setting non‑invasively", "No adjustment", "Only on/off", "Antibiotic coating"], ans: 0 },
+                { q: "Endoscopic third ventriculostomy (ETV) is used for:", options: ["Obstructive hydrocephalus (aqueduct stenosis)", "Communicating hydrocephalus", "Post‑hemorrhagic hydrocephalus", "All types"], ans: 0 }
+            ]},
+            clinical: { title: "Clinical Features", next: "diagnosis", questions: [
+                { q: "The 'sunset sign' refers to:", options: ["Downward deviation of eyes with visible sclera", "Yellowish discoloration of skin", "Bulging fontanelle", "Scalp vein prominence"], ans: 0 },
+                { q: "In infants, which fontanelle remains open long enough to bulge in hydrocephalus?", options: ["Anterior", "Posterior", "Both", "Neither"], ans: 0 },
+                { q: "A school‑age child with hydrocephalus may present with:", options: ["Morning headache and vomiting", "Diarrhea", "Rash", "Limb swelling"], ans: 0 },
+                { q: "Papilledema on fundoscopic exam indicates:", options: ["Increased ICP", "Retinal detachment", "Glaucoma", "Optic neuritis"], ans: 0 },
+                { q: "Which cranial nerve palsy is common in increased ICP due to hydrocephalus?", options: ["CN VI (abducens) → diplopia", "CN III", "CN IV", "CN VII"], ans: 0 },
+                { q: "A bulging, tense anterior fontanelle in an infant suggests:", options: ["Increased ICP", "Dehydration", "Normal", "Meningitis only"], ans: 0 },
+                { q: "Irritability, high‑pitched cry, and vomiting in an infant are signs of:", options: ["Increased ICP", "Colic", "GERD", "Sepsis"], ans: 0 },
+                { q: "Gait disturbance (wide‑based) and urinary incontinence in a child may indicate:", options: ["Hydrocephalus with increased ICP", "UTI", "Constipation", "Normal development"], ans: 0 },
+                { q: "Serial head circumference measurements that cross percentiles suggest:", options: ["Hydrocephalus", "Familial macrocephaly", "Microcephaly", "Normal variant"], ans: 0 },
+                { q: "Which of the following is NOT a sign of increased ICP in older children?", options: ["Bulging fontanelle (closed)", "Headache", "Diplopia", "Vomiting"], ans: 0 }
+            ]},
+            diagnosis: { title: "Diagnosis & Imaging", next: "management", questions: [
+                { q: "The initial imaging study of choice for a newborn with suspected hydrocephalus is:", options: ["Transfontanelle ultrasound", "CT head", "MRI", "X‑ray skull"], ans: 0 },
+                { q: "Gold standard imaging for hydrocephalus is:", options: ["MRI brain", "CT scan", "Ultrasound", "Cisternography"], ans: 0 },
+                { q: "Which imaging best shows the level of obstruction?", options: ["MRI (T2 or CISS)", "Plain CT", "X‑ray", "Angiography"], ans: 0 },
+                { q: "Measurement of the ventricles is done using:", options: ["Evans' index (ratio of frontal horn width to inner skull diameter)", "Head circumference alone", "Fontanelle pressure", "Ultrasound only"], ans: 0 },
+                { q: "A lateral ventricular width >97th percentile on ultrasound indicates:", options: ["Hydrocephalus", "Normal", "Microcephaly", "Porencephaly"], ans: 0 },
+                { q: "Cranial ultrasound can only be used while the fontanelle is:", options: ["Open", "Closed", "Any time", "None"], ans: 0 },
+                { q: "In older children, which study is preferred because of no radiation?", options: ["MRI", "CT", "Ultrasound", "X‑ray"], ans: 0 },
+                { q: "A ventriculoperitoneal shunt series includes X‑rays of:", options: ["Skull, chest, abdomen (to check continuity)", "Only skull", "Only abdomen", "Only chest"], ans: 0 },
+                { q: "Lumbar puncture is contraindicated in suspected hydrocephalus with mass effect because:", options: ["Risk of herniation", "Infection risk", "Pain", "No benefit"], ans: 0 },
+                { q: "Which test measures CSF pressure and flow dynamics?", options: ["CSF infusion study", "CT", "MRI", "Ultrasound"], ans: 0 }
+            ]},
+            management: { title: "Management (VP Shunt & ETV)", next: "nursing", questions: [
+                { q: "The most common surgical treatment for hydrocephalus is:", options: ["VP shunt", "ETV", "Lumbar puncture", "Shunt tap"], ans: 0 },
+                { q: "ETV is preferred for:", options: ["Aqueductal stenosis", "Post‑hemorrhagic hydrocephalus", "Post‑meningitic", "All types"], ans: 0 },
+                { q: "Post‑op care after VP shunt includes placing the infant:", options: ["Flat or slight head elevation, avoid lying on valve side", "Trendelenburg", "Prone", "Upright only"], ans: 0 },
+                { q: "A programmable shunt valve can be adjusted:", options: ["Externally with a magnetic device", "Only surgically", "Never", "With medication"], ans: 0 },
+                { q: "What is the purpose of a shunt reservoir?", options: ["For tapping (CSF sampling or pressure measurement)", "To store CSF", "To prevent infection", "To regulate flow"], ans: 0 },
+                { q: "Shunt tap is performed to:", options: ["Rule out infection or measure pressure", "Remove shunt", "Replace valve", "Drain all CSF"], ans: 0 },
+                { q: "After VP shunt insertion, the abdomen should be assessed for:", options: ["Bowel sounds, distension, signs of peritonitis", "Only incision", "Only pain", "None"], ans: 0 },
+                { q: "ETV success rate is highest in children over:", options: ["6 months", "2 years", "Newborns", "Any age"], ans: 0 },
+                { q: "A child with a VP shunt who presents with fever, headache, and vomiting should be evaluated for:", options: ["Shunt infection or malfunction", "Viral illness only", "Constipation", "Allergy"], ans: 0 },
+                { q: "Which of the following is NOT a type of shunt?", options: ["VP (ventriculoperitoneal)", "VA (ventriculoatrial)", "VE (ventriculoepidural)", "Lumboperitoneal"], ans: 2 }
+            ]},
+            nursing: { title: "Nursing Care & Shunt Complications", next: "longterm", questions: [
+                { q: "Post‑operative nursing assessment after VP shunt includes:", options: ["Neurologic checks, head circumference, fontanelle, abdominal exam", "Only vital signs", "Only incision check", "Only pain"], ans: 0 },
+                { q: "Most common complication of VP shunt is:", options: ["Malfunction (obstruction)", "Infection", "Overdrainage", "Migration"], ans: 0 },
+                { q: "Signs of shunt malfunction include:", options: ["Return of hydrocephalus symptoms (headache, vomiting, sunset eyes)", "Fever only", "Redness along shunt tract only", "Abdominal pain only"], ans: 0 },
+                { q: "Shunt infection most commonly occurs within:", options: ["First 6 months after surgery", "First week", "After 1 year", "Never"], ans: 0 },
+                { q: "The mnemonic 'M.I.S.S.' for shunt complications includes:", options: ["Malfunction, Infection, Shunt migration, Subdural hematoma", "Meningitis, ICP, Sepsis, Shunt failure", "Memory loss, Infection, Shunt tap, Seizure"], ans: 0 },
+                { q: "A child with a VP shunt and fever, abdominal pain, and vomiting may have:", options: ["Peritonitis from shunt infection or appendicitis", "Only viral gastroenteritis", "Constipation", "UTI"], ans: 0 },
+                { q: "Overdrainage of CSF can cause:", options: ["Subdural hematoma or hygroma", "Shunt obstruction", "Infection", "Skin breakdown"], ans: 0 },
+                { q: "The nurse should teach parents to report:", options: ["Any sign of increased ICP, redness/swelling along shunt, fever", "Minor headache", "Occasional vomiting", "Sleepiness"], ans: 0 },
+                { q: "Abdominal complications of VP shunt include:", options: ["Perforation of bowel, ascites, pseudocyst", "Nephritis", "Pneumothorax", "Cardiac arrhythmia"], ans: 0 },
+                { q: "Which position should be avoided in an infant with a VP shunt?", options: ["Lying directly on the shunt valve", "Supine", "Side‑lying", "Sitting"], ans: 0 }
+            ]},
+            longterm: { title: "Long‑Term Outcomes & Parent Teaching", next: "flashcards", questions: [
+                { q: "Prognosis in hydrocephalus depends primarily on:", options: ["Underlying cause and timing of treatment", "Age at diagnosis", "Gender", "Ethnicity"], ans: 0 },
+                { q: "Many children with shunted hydrocephalus:", options: ["Have normal intelligence with appropriate treatment", "Always have severe disability", "Never attend regular school", "Require institutional care"], ans: 0 },
+                { q: "Parents should be taught that shunt malfunction:", options: ["Can occur at any time, even years later", "Only in first year", "Never after age 10", "Is always symptomatic"], ans: 0 },
+                { q: "Which activity is generally allowed for a child with a VP shunt?", options: ["Non‑contact sports (with helmet for head protection)", "Wrestling", "Football", "Gymnastics with headstands"], ans: 0 },
+                { q: "The most important parent teaching point is:", options: ["Recognize signs of increased ICP and when to seek emergency care", "Avoid bathing", "Keep child supine 24/7", "Stop all physical activities"], ans: 0 },
+                { q: "A child with hydrocephalus may have learning difficulties and should be evaluated for:", options: ["Special education services/IEP", "Only physical therapy", "Only speech therapy", "No support"], ans: 0 },
+                { q: "Annual follow‑up for a child with a shunt includes:", options: ["Neurosurgical evaluation, possibly shunt series X‑ray, developmental assessment", "Only MRI", "Only blood tests", "Only eye exam"], ans: 0 },
+                { q: "Which of the following is a sign of shunt failure in a child with previously stable head size?", options: ["New onset headache and vomiting", "Weight gain", "Excessive talking", "Increased appetite"], ans: 0 },
+                { q: "Patients with VP shunts should carry:", options: ["Shunt identification card", "No identification", "Only medication list", "Only insurance card"], ans: 0 },
+                { q: "The long‑term risk of epilepsy in hydrocephalus is:", options: ["Increased compared to general population", "Normal", "Decreased", "Zero"], ans: 0 }
+            ]},
+            flashcards: { title: "Flashcards & Mnemonics", next: "final_quiz_sec", questions: [
+                { q: "The mnemonic for types of hydrocephalus is:", options: ["C.O.N.", "M.I.S.S.", "C.A.R.E.", "S.U.N.S.E.T."], ans: 0 },
+                { q: "In C.O.N., 'N' stands for:", options: ["Non‑communicating", "Neurogenic", "Neonatal", "Normal"], ans: 0 },
+                { q: "The mnemonic for shunt complications is:", options: ["M.I.S.S.", "C.O.N.", "C.A.R.E.", "S.U.N.S.E.T."], ans: 0 },
+                { q: "In M.I.S.S., the second 'S' stands for:", options: ["Shunt migration", "Subdural", "Sepsis", "Skin"], ans: 0 },
+                { q: "The mnemonic for nursing care is:", options: ["C.A.R.E.", "M.I.S.S.", "C.O.N.", "S.U.N.S.E.T."], ans: 0 },
+                { q: "In C.A.R.E., 'R' stands for:", options: ["Recognize signs of shunt failure", "Resuscitate", "Rest", "Record"], ans: 0 },
+                { q: "The mnemonic for infant signs of increased ICP is:", options: ["S.U.N.S.E.T.", "C.O.N.", "M.I.S.S.", "C.A.R.E."], ans: 0 },
+                { q: "In S.U.N.S.E.T., 'U' stands for:", options: ["Upward gaze palsy (sunset sign)", "Undress", "Ultrasound", "Urine"], ans: 0 },
+                { q: "A flashcard for 'gold standard for shunt evaluation' answer is:", options: ["Shunt series X‑ray, CT, MRI, and shunt tap if needed", "Only MRI", "Only physical exam", "Only ultrasound"], ans: 0 },
+                { q: "A flashcard for 'most common cause of shunt malfunction' answer is:", options: ["Obstruction", "Infection", "Migration", "Fracture"], ans: 0 }
+            ]}
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for(let sec of ['definition','patho','clinical','diagnosis','management','nursing','longterm','flashcards']) {
+            finalQ.push(...quizzes[sec].questions.slice(0,6));
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "The most important immediate intervention for a child with signs of shunt malfunction is:", options: ["Emergency evaluation by neurosurgeon", "Administer antibiotics", "Give oral fluids", "Rest at home"], ans: 0 });
+        quizzes.final_quiz = { title: "Final 50‑Item Exam: Hydrocephalus", next: null, questions: finalQ };
+
+        let currentQuiz = null;
+        let hydroChart = null;
+
+        function initHydroChart() {
+            const ctx = document.getElementById('hydroChart')?.getContext('2d');
+            if(ctx && !hydroChart) {
+                hydroChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Communicating', 'Non‑communicating'],
+                        datasets: [{ label: 'Relative frequency (%)', data: [60, 40], backgroundColor: '#4f46e5', borderRadius: 6 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+                });
+            }
+        }
+
+        function toggleFlash(el) { const ans = el.querySelector('.flash-answer'); if(ans) ans.classList.toggle('hidden'); }
+        function unlockFirstSection() { if(!unlockedSections.includes('definition')) { unlockedSections.push('definition'); updateSidebarUI(); } showSection('definition'); }
+        function showSection(sectionId) {
+            if (!unlockedSections.includes(sectionId) && sectionId !== 'home') { alert("Complete the Active Recall Quiz at the bottom of the previous section to unlock."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId)?.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-hydro-light','text-hydro-dark','border-r-4','border-hydro-dark'));
+            const activeBtn = document.getElementById('btn-'+sectionId);
+            if(activeBtn) activeBtn.classList.add('bg-hydro-light','text-hydro-dark','border-r-4','border-hydro-dark');
+            if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('hidden');
+            if(sectionId === 'definition') setTimeout(initHydroChart, 50);
+        }
+        function updateSidebarUI() {
+            const sections = ['home','definition','patho','clinical','diagnosis','management','nursing','longterm','flashcards','final_quiz_sec'];
+            sections.forEach(sec => {
+                const btn = document.getElementById('btn-'+sec);
+                if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        function openQuiz(sectionId) { currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return; document.getElementById('quiz-title').innerHTML = qd.title; const container = document.getElementById('quiz-questions-container'); container.innerHTML = ''; qd.questions.forEach((q, idx) => { let html = `<div class="bg-slate-50 p-4 rounded-xl mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`; q.options.forEach((opt,oi) => { html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-hydro"><span>${opt}</span></label>`; }); html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html; }); document.getElementById('quiz-submit-btn').classList.remove('hidden'); document.getElementById('quiz-result-container').classList.add('hidden'); document.getElementById('quiz-modal').classList.remove('hidden'); }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz];
+            if(!qd) return;
+            let score = 0;
+            for(let i=0; i<qd.questions.length; i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                if(sel && parseInt(sel.value)===qd.questions[i].ans) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv){
+                    fbDiv.classList.remove('hidden');
+                    const correctTxt = qd.questions[i].options[qd.questions[i].ans];
+                    if(sel && parseInt(sel.value)===qd.questions[i].ans) { fbDiv.innerHTML='<span class="text-green-700">✓ Correct</span>'; fbDiv.parentElement?.classList.add('quiz-feedback-correct'); }
+                    else { const selectedTxt = sel? qd.questions[i].options[parseInt(sel.value)]:"No answer"; fbDiv.innerHTML=`<span class="text-red-700">✗ Incorrect. Correct: ${correctTxt}. You answered: ${selectedTxt}</span>`; fbDiv.parentElement?.classList.add('quiz-feedback-wrong'); }
+                }
+            }
+            let percent = (score/qd.questions.length)*100;
+            let resultDiv = document.getElementById('quiz-result-container');
+            document.getElementById('quiz-submit-btn').classList.add('hidden');
+            resultDiv.classList.remove('hidden');
+            if(percent>=75){
+                if(currentQuiz==='final_quiz'){ resultDiv.innerHTML=`<div class="text-green-600 text-4xl text-center">🎉 Excellent! Score ${score}/${qd.questions.length} (${percent}%)<br>You mastered Hydrocephalus</div><button onclick="closeQuiz()" class="mt-4 bg-hydro text-white px-6 py-2 rounded-xl">Close</button>`; return; }
+                if(quizzes[currentQuiz].next && !unlockedSections.includes(quizzes[currentQuiz].next)) unlockedSections.push(quizzes[currentQuiz].next);
+                if(quizzes[currentQuiz].next === 'flashcards' && !unlockedSections.includes('final_quiz_sec')) unlockedSections.push('final_quiz_sec');
+                updateSidebarUI();
+                resultDiv.innerHTML=`<div class="text-green-600 text-3xl text-center">✅ Passed! (${score}/${qd.questions.length})</div><button onclick="closeQuiz(); showSection('${quizzes[currentQuiz].next}')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl">Unlock Next Section</button>`;
+            } else { resultDiv.innerHTML=`<div class="text-red-600 text-3xl text-center">❌ Failed: ${score}/${qd.questions.length} (${percent}%)<br>Need 75%</div><button onclick="openQuiz('${currentQuiz}')" class="mt-4 bg-slate-600 text-white px-6 py-2 rounded-xl">Try Again</button>`; }
+        }
+        function toggleRecallMode() { const active = !document.body.classList.contains('recall-mode'); const toggle=document.getElementById('recall-toggle'),knob=document.getElementById('recall-knob'); if(active){ document.body.classList.add('recall-mode'); toggle.classList.add('bg-hydro-dark'); knob.classList.add('translate-x-6'); } else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-hydro-dark'); knob.classList.remove('translate-x-6'); } }
+        function toggleMobileMenu() { const s=document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden','flex','absolute','h-full','z-50'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', () => { updateSidebarUI(); document.querySelectorAll('.reveal-text').forEach(el => el.addEventListener('click', function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); })); });
+    </script>
+</body>
+</html>
